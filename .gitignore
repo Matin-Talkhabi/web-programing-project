@@ -1,0 +1,72 @@
+# فایل‌های سیستمعامل
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# فایل‌های محیط توسعه (IDE)
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# فایل‌های لاگ و دیتابیس موقت
+*.log
+*.sql
+*.sqlite
+*.db
+
+# فایل‌های بیلد و کامپایل
+__pycache__/
+*.py[cod]
+*.so
+*.dll
+*.exe
+*.class
+*.o
+*.a
+out/
+build/
+dist/
+target/
+
+# وابستگی‌ها (بسته به زبان)
+node_modules/
+jspm_packages/
+venv/
+env/
+.env
+.venv
+lib/
+Lib/
+site-packages/
+
+# فایل‌های پکیج منیجر
+package-lock.json
+yarn.lock
+composer.lock
+Pipfile.lock
+poetry.lock
+
+# فایل‌های مخصوص داکر، آنسیبل، و غیره
+.dockerignore
+*.retry
+.terraform/
+
+# فایل‌های موقت آفیس و ادیتور
+~$*.doc
+~$*.docx
+~$*.xlsx
+~$*.pptx
+
+# فایل‌های حاوی رمز یا کلید
+*.pem
+*.key
+*.crt
+*.p12
+*.secret
+.env.local
+.env.*.local
