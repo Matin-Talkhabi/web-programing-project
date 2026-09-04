@@ -1,23 +1,30 @@
 from pydantic import BaseModel
-from typing import Optional
+from typing import Optional, Union, Dict, Any
 from uuid import UUID
 from datetime import datetime
 from .models import ExpenseStatus
 
 class ExpenseBase(BaseModel):
-    description: Optional[str]
+    description: Optional[str] = None
     amount: float
     category: str
 
 class ExpenseCreate(ExpenseBase):
-    pass
+    receipt_url: Optional[str] = None
+    ocr_data: Optional[Dict[str, Any]] = None
+
+class ExpenseUpdate(BaseModel):
+    description: Optional[str] = None
+    amount: Optional[float] = None
+    category: Optional[str] = None
+    status: Optional[ExpenseStatus] = None
 
 class Expense(ExpenseBase):
-    id: UUID
-    employee_id: UUID
-    receipt_url: Optional[str]
-    upi_qr_url: Optional[str]
-    ocr_data: Optional[dict]
+    id: Union[UUID, str]
+    employee_id: Union[UUID, str]
+    receipt_url: Optional[str] = None
+    upi_qr_url: Optional[str] = None
+    ocr_data: Optional[Dict[str, Any]] = None
     status: ExpenseStatus
     created_at: datetime
     updated_at: datetime
@@ -27,6 +34,7 @@ class Expense(ExpenseBase):
 
 class ExpenseStatusUpdate(BaseModel):
     status: ExpenseStatus
+
 
 class SummaryRequest(BaseModel):
     user_id: str

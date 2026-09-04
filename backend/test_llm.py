@@ -4,9 +4,10 @@ Test script to verify GPT4All model loading
 """
 import sys
 import os
-sys.path.append('/Users/ankit_chauhan/Desktop/expense-tracker/expense-service/backend')
+sys.path.append(os.path.dirname(os.path.abspath(__file__)))
 
 from app.tasks import get_llm, generate_chat_response
+
 
 def test_llm():
     print("Testing LLM initialization...")

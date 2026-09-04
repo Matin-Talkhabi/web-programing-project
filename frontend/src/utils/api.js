@@ -2,7 +2,7 @@
  * API utility functions for expense tracker
  */
 
-const API_BASE = 'http://localhost:8000';
+export const API_BASE = process.env.REACT_APP_BACKEND_URL || 'http://localhost:8000';
 
 class ApiError extends Error {
   constructor(message, status) {
@@ -32,8 +32,14 @@ export const api = {
   },
 
   // Expenses
-  async getExpenses(token) {
-    const response = await fetch(`${API_BASE}/expenses/`, {
+  async getExpenses(token, filters = {}) {
+    const params = new URLSearchParams();
+    if (filters.category) params.append('category', filters.category);
+    if (filters.status) params.append('status', filters.status);
+    if (filters.search) params.append('search', filters.search);
+    
+    const queryString = params.toString() ? `?${params.toString()}` : '';
+    const response = await fetch(`${API_BASE}/expenses/${queryString}`, {
       headers: {
         'Authorization': `Bearer ${token}`
       }
@@ -63,6 +69,23 @@ export const api = {
     return response.json();
   },
 
+  async updateExpense(token, expenseId, expenseData) {
+    const response = await fetch(`${API_BASE}/expenses/${expenseId}`, {
+      method: 'PUT',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': `Bearer ${token}`
+      },
+      body: JSON.stringify(expenseData)
+    });
+
+    if (!response.ok) {
+      throw new ApiError('Failed to update expense', response.status);
+    }
+
+    return response.json();
+  },
+
   async updateExpenseStatus(token, expenseId, status) {
     const response = await fetch(`${API_BASE}/expenses/${expenseId}/status`, {
       method: 'PATCH',
@@ -78,6 +101,26 @@ export const api = {
     }
     
     return response.json();
+  },
+
+  async deleteExpense(token, expenseId) {
+    const response = await fetch(`${API_BASE}/expenses/${expenseId}`, {
+      method: 'DELETE',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+
+    if (!response.ok) {
+      throw new ApiError('Failed to delete expense', response.status);
+    }
+
+    return response.json();
+  },
+
+  // Export CSV
+  getExportCsvUrl() {
+    return `${API_BASE}/expenses-export/csv`;
   },
 
   // Chat
@@ -122,3 +165,4 @@ export const api = {
 };
 
 export { ApiError };
+

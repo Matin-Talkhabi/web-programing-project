@@ -52,11 +52,14 @@ const ExpenseForm = ({ onSubmit, loading, error }) => {
     const success = await onSubmit({
       description: expense.description,
       amount: parseFloat(expense.amount),
-      category: expense.category
+      category: expense.category,
+      receipt_url: ocrResult?.receipt_url || null,
+      ocr_data: ocrResult || null
     });
     
     if (success) {
       setExpense({ description: '', amount: '', category: '' });
+      setOcrResult(null);
       setSubmitSuccess(true);
       setValidationErrors({});
       setTimeout(() => setSubmitSuccess(false), 3000);
@@ -70,11 +73,11 @@ const ExpenseForm = ({ onSubmit, loading, error }) => {
     setOcrError(null);
     setOcrResult(null);
     try {
-      const { task_id } = await api.uploadReceipt(file);
+      const { task_id, receipt_url } = await api.uploadReceipt(file);
       // Poll for result
       let attempts = 0;
       let result = null;
-      while (attempts < 15) { // ~15s max
+      while (attempts < 20) { // ~20s max
         await new Promise(res => setTimeout(res, 1000));
         result = await api.getReceiptResult(task_id);
         if (result.status === 'done') break;
@@ -82,12 +85,18 @@ const ExpenseForm = ({ onSubmit, loading, error }) => {
         attempts++;
       }
       if (result.status !== 'done') throw new Error('Timed out waiting for OCR result');
-      setOcrResult(result.data);
-      // Optionally prefill form fields
+      
+      const ocrData = {
+        ...result.data,
+        receipt_url: receipt_url || result.data?.receipt_url
+      };
+      setOcrResult(ocrData);
+
+      // Prefill form fields
       setExpense(prev => ({
         ...prev,
-        description: result.data.merchant || prev.description,
-        amount: result.data.total ? String(result.data.total) : prev.amount
+        description: ocrData.merchant && ocrData.merchant !== 'Unknown Merchant' ? ocrData.merchant : prev.description || 'Receipt Expense',
+        amount: ocrData.total ? String(ocrData.total) : prev.amount
       }));
     } catch (err) {
       setOcrError(err.message || 'Failed to process receipt');
@@ -102,6 +111,50 @@ const ExpenseForm = ({ onSubmit, loading, error }) => {
       
       {error && <Alert variant="error" className="mb-4">{error}</Alert>}
       {submitSuccess && <Alert variant="success" className="mb-4">Expense added successfully!</Alert>}
+
+      {/* Receipt OCR Upload Section (Top for convenience) */}
+      <div className="mb-5 p-3.5 bg-blue-50/60 rounded-lg border border-blue-100">
+        <label className="block text-xs font-semibold uppercase tracking-wider text-blue-800 mb-1.5">
+          📷 Smart Scan (Upload Receipt Image)
+        </label>
+        <p className="text-xs text-blue-600 mb-2">Upload a receipt or invoice image to auto-fill the form using OCR.</p>
+        <input 
+          type="file" 
+          accept="image/*" 
+          onChange={handleReceiptUpload} 
+          disabled={ocrLoading || loading}
+          className="text-xs text-gray-600 file:mr-2 file:py-1.5 file:px-3 file:rounded-md file:border-0 file:text-xs file:font-semibold file:bg-blue-600 file:text-white hover:file:bg-blue-700 cursor-pointer"
+        />
+        {ocrLoading && (
+          <div className="flex items-center space-x-2 text-blue-700 text-xs font-medium mt-2">
+            <span className="inline-block animate-spin">⏳</span>
+            <span>Scanning receipt & extracting totals...</span>
+          </div>
+        )}
+        {ocrError && <Alert variant="error" className="mt-2 text-xs">{ocrError}</Alert>}
+        
+        {ocrResult && (
+          <div className="mt-3 text-xs bg-white p-3 rounded-md border border-blue-200">
+            <div className="font-semibold text-green-700 mb-1">✓ Receipt Scanned Successfully:</div>
+            <div className="grid grid-cols-2 gap-1 text-gray-700">
+              <div><b>Merchant:</b> {ocrResult.merchant || 'N/A'}</div>
+              <div><b>Total:</b> {ocrResult.total ? `$${ocrResult.total}` : 'N/A'}</div>
+              {ocrResult.date && <div><b>Date:</b> {ocrResult.date}</div>}
+            </div>
+            {ocrResult.items && ocrResult.items.length > 0 && (
+              <div className="mt-2 pt-2 border-t border-gray-100">
+                <span className="text-gray-500 font-medium">Items found:</span>
+                <ul className="list-disc list-inside text-gray-600 mt-1">
+                  {ocrResult.items.slice(0, 3).map((item, i) => (
+                    <li key={i}>{typeof item === 'object' ? `${item.name} (${item.price})` : item}</li>
+                  ))}
+                  {ocrResult.items.length > 3 && <li>+{ocrResult.items.length - 3} more items</li>}
+                </ul>
+              </div>
+            )}
+          </div>
+        )}
+      </div>
       
       <form onSubmit={handleSubmit}>
         <Input
@@ -143,29 +196,13 @@ const ExpenseForm = ({ onSubmit, loading, error }) => {
         <Button
           type="submit"
           className="w-full mt-4"
-          disabled={loading}
+          disabled={loading || ocrLoading}
         >
           {loading ? 'Adding...' : 'Add Expense'}
         </Button>
       </form>
-
-      {/* Receipt upload UI */}
-      <div className="mb-4">
-        <label className="block text-sm font-medium text-gray-700 mb-1">Upload Receipt (Image)</label>
-        <input type="file" accept="image/*" onChange={handleReceiptUpload} disabled={ocrLoading || loading} />
-        {ocrLoading && <div className="text-blue-600 text-sm mt-1">Processing receipt...</div>}
-        {ocrError && <Alert variant="error" className="mt-2">{ocrError}</Alert>}
-        {ocrResult && (
-          <div className="mt-2 text-xs bg-gray-50 p-2 rounded border border-gray-200">
-            <div><b>Merchant:</b> {ocrResult.merchant}</div>
-            <div><b>Date:</b> {ocrResult.date}</div>
-            <div><b>Total:</b> {ocrResult.total}</div>
-            <div><b>Items:</b> <pre className="whitespace-pre-wrap">{(ocrResult.items || []).join('\n')}</pre></div>
-          </div>
-        )}
-      </div>
     </div>
   );
 };
 
-export default ExpenseForm;
+export default ExpenseForm;

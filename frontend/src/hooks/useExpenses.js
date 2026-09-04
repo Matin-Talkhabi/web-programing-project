@@ -60,6 +60,42 @@ export const useExpenses = (token) => {
     }
   };
 
+  // Update expense data
+  const updateExpense = async (expenseId, expenseData) => {
+    setLoading(true);
+    setError(null);
+    
+    try {
+      await api.updateExpense(token, expenseId, expenseData);
+      await fetchExpenses();
+      return true;
+    } catch (err) {
+      setError(err.message || 'Failed to update expense');
+      console.error('Error updating expense:', err);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  // Delete expense
+  const deleteExpense = async (expenseId) => {
+    setLoading(true);
+    setError(null);
+
+    try {
+      await api.deleteExpense(token, expenseId);
+      await fetchExpenses();
+      return true;
+    } catch (err) {
+      setError(err.message || 'Failed to delete expense');
+      console.error('Error deleting expense:', err);
+      return false;
+    } finally {
+      setLoading(false);
+    }
+  };
+
   // Chat with AI about expenses
   const chatWithExpenses = async (question) => {
     setLoading(true);
@@ -90,7 +126,9 @@ export const useExpenses = (token) => {
     error,
     fetchExpenses,
     createExpense,
+    updateExpense,
     updateExpenseStatus,
+    deleteExpense,
     chatWithExpenses
   };
-};
+};

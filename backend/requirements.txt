@@ -6,3 +6,8 @@ python-dotenv
 celery
 redis
 requests
+python-multipart
+pytesseract
+Pillow
+python-jose[cryptography]
+passlib[bcrypt]

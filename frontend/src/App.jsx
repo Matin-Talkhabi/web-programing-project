@@ -1,5 +1,6 @@
-import React, { useState, useEffect } from 'react';
+import React, { useState } from 'react';
 import { useAuth } from './hooks/useAuth';
+
 import { useExpenses } from './hooks/useExpenses';
 
 // Components
@@ -32,7 +33,9 @@ function App() {
     error: expensesError, 
     fetchExpenses, 
     createExpense, 
+    updateExpense,
     updateExpenseStatus,
+    deleteExpense,
     chatWithExpenses 
   } = useExpenses(token);
 
@@ -136,6 +139,8 @@ function App() {
                     <ExpenseList
                       expenses={expenses}
                       onUpdateStatus={updateExpenseStatus}
+                      onUpdateExpense={updateExpense}
+                      onDeleteExpense={deleteExpense}
                       onRefresh={fetchExpenses}
                       loading={expensesLoading}
                       error={expensesError}
@@ -144,6 +149,7 @@ function App() {
                 </div>
               </div>
             )}
+
             
             {/* Chat tab */}
             {activeTab === 'chat' && (

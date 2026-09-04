@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect } from 'react';
 import { Send, PanelRightOpen, Loader2 } from 'lucide-react';
-import { Card, Button, Badge } from '../ui';
+import { Button, Badge } from '../ui';
+
 import { formatCurrency } from '../../utils/helpers';
 
 const EXAMPLE_QUESTIONS = [

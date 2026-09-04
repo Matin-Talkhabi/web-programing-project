@@ -1,5 +1,4 @@
 from sqlalchemy import Column, String, Float, Enum, DateTime, JSON
-from sqlalchemy.dialects.postgresql import UUID
 from sqlalchemy.ext.declarative import declarative_base
 import enum
 import uuid
@@ -11,13 +10,13 @@ class ExpenseStatus(enum.Enum):
     PENDING = "PENDING"
     PAID = "PAID"
     REIMBURSED = "REIMBURSED"
-    REJECTED = "REJECTED"  # Added missing status
+    REJECTED = "REJECTED"
 
 class Expense(Base):
     __tablename__ = "expenses"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    employee_id = Column(UUID(as_uuid=True), nullable=False)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    employee_id = Column(String(36), nullable=False, default=lambda: str(uuid.uuid4()))
     amount = Column(Float, nullable=False)
     category = Column(String, nullable=False)
     description = Column(String, nullable=True)
@@ -31,9 +30,10 @@ class Expense(Base):
 class PaymentLog(Base):
     __tablename__ = "payment_logs"
 
-    id = Column(UUID(as_uuid=True), primary_key=True, default=uuid.uuid4)
-    expense_id = Column(UUID(as_uuid=True), nullable=False)
+    id = Column(String(36), primary_key=True, default=lambda: str(uuid.uuid4()))
+    expense_id = Column(String(36), nullable=False)
     action = Column(Enum(ExpenseStatus), nullable=False)
-    user_id = Column(UUID(as_uuid=True), nullable=False)
+    user_id = Column(String(36), nullable=False)
     timestamp = Column(DateTime, default=datetime.utcnow)
     reference = Column(String, nullable=True)
+
